@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medi Pharma — Smart Pharmacy Platform | raydevops.store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0B192C] text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0B192C]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-bold">M</div>
+        <span class="font-bold text-lg tracking-tight">Medi <span class="text-cyan-400">Pharma</span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="apiBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Connecting...
+        </span>
+        <button onclick="openModal('login')" class="text-sm text-slate-300 hover:text-white px-3 py-1.5">Log In</button>
+        <button onclick="openModal('signup')" class="text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-[#0B192C] px-4 py-1.5 rounded-lg transition">Get Started</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="max-w-6xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <span class="inline-block text-xs font-semibold tracking-wider uppercase text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 px-3 py-1 rounded-full mb-5">
+        Live Full-Stack Showcase · raydevops.store
+      </span>
+      <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+        Precision Inventory &amp; Expiry Control for <span class="text-cyan-400">Modern Pharmacies</span>
+      </h1>
+      <p class="mt-5 text-slate-300 text-lg leading-relaxed">
+        Track batches in real time, catch 90-day expiries before losses happen, and manage stock with a clean FastAPI backend ready for Docker &amp; Azure deployment.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button onclick="openAddModal()" class="bg-cyan-500 hover:bg-cyan-400 text-[#0B192C] font-semibold px-5 py-2.5 rounded-lg transition">
+          + Add Medicine Batch
+        </button>
+        <a href="http://localhost:8000/docs" target="_blank" class="border border-slate-700 hover:border-cyan-400/60 text-slate-200 px-5 py-2.5 rounded-lg transition">
+          View API Docs
+        </a>
+      </div>
+    </div>
+
+    <!-- Live Searchable Table Card -->
+    <div class="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-xl shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-white/10 flex items-center gap-3">
+        <div class="flex gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+        </div>
+        <input id="searchInput" type="text" placeholder="Search medicine or batch..."
+          class="flex-1 bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs uppercase text-slate-400 bg-white/[0.02]">
+            <tr>
+              <th class="px-4 py-3">Medicine</th>
+              <th class="px-4 py-3">Batch</th>
+              <th class="px-4 py-3">Expiry</th>
+              <th class="px-4 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="medicineTableBody" class="divide-y divide-white/5"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Medicine Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#0F213A] border border-white/10 p-6">
+      <h2 class="text-xl font-bold mb-4">Add New Medicine Batch</h2>
+      <form id="addMedicineForm" class="space-y-3">
+        <input required name="name" placeholder="Medicine name (e.g. Dolo 650)" class="w-full bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <input required name="batch" placeholder="Batch (e.g. D-102)" class="bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input required name="expiry_date" type="date" class="bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input required name="stock" type="number" min="1" placeholder="Stock qty" class="bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input required name="price_inr" type="number" step="0.01" min="0" placeholder="Price (₹)" class="bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-sm text-slate-300 hover:text-white">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-cyan-500 text-[#0B192C] hover:bg-cyan-400">Save Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth / Lead Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0F213A] border border-white/10 p-6">
+      <h2 id="authTitle" class="text-xl font-bold mb-4">Get Started</h2>
+      <form id="authForm" class="space-y-3">
+        <input required name="email" type="email" placeholder="you@pharmacy.com" class="w-full bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <input id="pharmacyInput" name="pharmacy_name" placeholder="Pharmacy name (optional)" class="w-full bg-[#0B192C] border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        <p id="authMsg" class="text-xs text-cyan-300 hidden"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2 text-sm text-slate-300">Close</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-cyan-500 text-[#0B192C]">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    let apiOnline = false;
+    let currentAction = "signup";
+
+    const fallbackData = [
+      { id: 1, name: "Amoxicillin 500mg", batch: "A-2024", expiry_date: "2027-06-30", status: "Safe" },
+      { id: 2, name: "Paracetamol 650mg", batch: "P-202", expiry_date: "2027-02-20", status: "90 Days" },
+      { id: 3, name: "Cetrizine 10mg", batch: "C-105", expiry_date: "2026-09-15", status: "Expired" }
+    ];
+
+    function badgeClass(status) {
+      if (status === "Safe") return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+      if (status === "90 Days") return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+      return "bg-orange-500/15 text-orange-300 border-orange-500/30";
+    }
+
+    function renderRows(items) {
+      const tbody = document.getElementById("medicineTableBody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">No medicines found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(m => `
+        <tr class="hover:bg-white/[0.03] transition">
+          <td class="px-4 py-3 font-medium">${m.name}</td>
+          <td class="px-4 py-3 text-slate-300">${m.batch}</td>
+          <td class="px-4 py-3 text-slate-300">${m.expiry_date}</td>
+          <td class="px-4 py-3">
+            <span class="text-xs px-2 py-0.5 rounded-full border ${badgeClass(m.status)}">${m.status}</span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadMedicines(search = "") {
+      const badge = document.getElementById("apiBadge");
+      try {
+        const res = await fetch(`${API_BASE}/api/medicines?search=${encodeURIComponent(search)}`);
+        if (!res.ok) throw new Error("API error");
+        const data = await res.json();
+        apiOnline = true;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> API Online`;
+        renderRows(data);
+      } catch {
+        apiOnline = false;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Demo Mode`;
+        const term = search.toLowerCase();
+        renderRows(fallbackData.filter(m =>
+          m.name.toLowerCase().includes(term) || m.batch.toLowerCase().includes(term)
+        ));
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => loadMedicines(e.target.value));
+
+    function openAddModal() { document.getElementById("addModal").classList.remove("hidden"); }
+    function closeAddModal() { document.getElementById("addModal").classList.add("hidden"); }
+
+    document.getElementById("addMedicineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const payload = {
+        name: form.get("name"),
+        batch: form.get("batch"),
+        expiry_date: form.get("expiry_date"),
+        stock: Number(form.get("stock")),
+        price_inr: Number(form.get("price_inr"))
+      };
+      if (apiOnline) {
+        await fetch(`${API_BASE}/api/medicines`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        fallbackData.unshift({ id: Date.now(), ...payload, status: "Safe" });
+      }
+      e.target.reset();
+      closeAddModal();
+      loadMedicines(document.getElementById("searchInput").value);
+    });
+
+    function openModal(action) {
+      currentAction = action;
+      document.getElementById("authTitle").textContent = action === "login" ? "Log In" : "Get Started";
+      document.getElementById("pharmacyInput").classList.toggle("hidden", action === "login");
+      document.getElementById("authMsg").classList.add("hidden");
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const msg = document.getElementById("authMsg");
+      const payload = { email: form.get("email"), pharmacy_name: form.get("pharmacy_name"), action: currentAction };
+      if (apiOnline) {
+        const res = await fetch(`${API_BASE}/api/leads`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        msg.textContent = data.message;
+      } else {
+        msg.textContent = `Demo mode: recorded request for ${payload.email}.`;
+      }
+      msg.classList.remove("hidden");
+    });
+
+    loadMedicines();
+  </script>
+</body>
+</html>
